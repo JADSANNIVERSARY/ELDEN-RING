@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Elden Ring Lite</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #f0ebd8;
+            font-family: serif;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background-color: #1a1a1a;
+            padding: 20px;
+            border: 2px solid #c19a6b;
+            border-radius: 8px;
+        }
+        .hp-box {
+            margin: 15px 0;
+            font-size: 18px;
+        }
+        .bar {
+            background-color: #333;
+            height: 20px;
+            width: 100%;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+        .fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 4px;
+        }
+        #boss-fill { background-color: #8b0000; }
+        #player-fill { background-color: #228b22; }
+        #log {
+            background-color: #000;
+            padding: 10px;
+            height: 80px;
+            margin: 15px 0;
+            font-size: 14px;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #2a2a2a;
+            color: #c19a6b;
+            border: 1px solid #c19a6b;
+            padding: 10px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 28%;
+        }
+        .screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+        /* Stile personalizzato per l'immagine di vittoria */
+        .win-img {
+            max-width: 80%;
+            max-height: 40vh;
+            border: 2px solid #c19a6b;
+            border-radius: 8px;
+            margin-top: 15px;
+            box-shadow: 0 0 15px rgba(219,178,106,0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>⚔️ ELDEN RING LOVE ❤️‍🔥💚</h2>
+        
+        <!-- BOSS -->
+        <div class="hp-box">
+            MALENIA, BOSS DELL'ATTESA: <span id="b-text">100</span> HP
+            <div class="bar"><div id="boss-fill" class="fill"></div></div>
+        </div>
+
+        <!-- GIOCATORE -->
+        <div class="hp-box">
+            IL MIO RAGAZZO: <span id="p-text">100</span> HP
+            <div class="bar"><div id="player-fill" class="fill"></div></div>
+        </div>
+
+        <!-- MESSAGGI -->
+        <div id="log">Tocca a te! Scegli un'azione.</div>
+
+        <!-- AZIONI -->
+        <button onclick="gioca('attacco')">Attacca</button>
+        <button onclick="gioca('schiva')">Schiva</button>
+        <button onclick="gioca('cura')">Cura (<span id="e-text">3</span>)</button>
+    </div>
+
+    <!-- SCHERMATA VITTORIA -->
+    <div id="vittoria" class="screen">
+        <h1 style="color: #dbb26a; font-size: 40px;">TI AMO, HAI SCONFITTO IL BOSS</h1>
+        <p>Hai superato l'ultimo boss proprio il giorno del nostro anniversario! ❤️</p>
+        <!-- Tag immagine aggiunto qui sotto -->
+        <img src="vittoria.jpeg" alt="Vittoria" class="win-img">
+    </div>
+
+    <!-- SCHERMATA SCONFITTA -->
+    <div id="sconfitta" class="screen">
+        <h1 style="color: #ff0000; font-size: 40px;">SEI MORTO</h1>
+        <button onclick="reset()" style="width: auto; padding: 10px 20px;">Riprova</button>
+    </div>
+
+    <script>
+        let bossHp = 100;
+        let playerHp = 100;
+        let estus = 3;
+
+        function gioca(azione) {
+            let logMossa = "";
+            let dannoBoss = 15;
+
+            if (azione === 'attacco') {
+                bossHp -= 20;
+                logMossa = "⚔️ Hai attaccato! Fai 20 danni al Boss.<br>";
+            } 
+            else if (azione === 'schiva') {
+                dannoBoss = 0;
+                logMossa = "💨 Hai schivato! Schivi l'attacco del Boss.<br>";
+            } 
+            else if (azione === 'cura') {
+                if (estus > 0) {
+                    playerHp += 30;
+                    if (playerHp > 100) playerHp = 100;
+                    estus--;
+                    logMossa = "🧪 Hai bevuto la fiaschetta Cura (+30 HP).<br>";
+                } else {
+                    logMossa = "❌ Non hai più fiaschette! Perdi il turno.<br>";
+                }
+            }
+
+            if (bossHp > 0) {
+                if (dannoBoss > 0) {
+                    playerHp -= dannoBoss;
+                    logMossa += "👹 Il Boss ti colpisce e ti fa 15 danni!";
+                } else if (azione === 'schiva') {
+                    logMossa += "👹 Il Boss ha mancato il colpo!";
+                }
+            }
+
+            if (bossHp < 0) bossHp = 0;
+            if (playerHp < 0) playerHp = 0;
+
+            document.getElementById('boss-fill').style.width = bossHp + '%';
+            document.getElementById('player-fill').style.width = playerHp + '%';
+            document.getElementById('b-text').innerText = bossHp;
+            document.getElementById('p-text').innerText = playerHp;
+            document.getElementById('e-text').innerText = estus;
+            document.getElementById('log').innerHTML = logMossa;
+
+            if (bossHp <= 0) {
+                document.getElementById('vittoria').style.display = 'flex';
+            } else if (playerHp <= 0) {
+                document.getElementById('sconfitta').style.display = 'flex';
+            }
+        }
+
+        function reset() {
+            bossHp = 100; playerHp = 100; estus = 3;
+            document.getElementById('boss-fill').style.width = '100%';
+            document.getElementById('player-fill').style.width = '100%';
+            document.getElementById('b-text').innerText = '100';
+            document.getElementById('p-text').innerText = '100';
+            document.getElementById('e-text').innerText = '3';
+            document.getElementById('log').innerHTML = "Tocca a te! Scegli un'azione.";
+            document.getElementById('vittoria').style.display = 'none';
+            document.getElementById('sconfitta').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
